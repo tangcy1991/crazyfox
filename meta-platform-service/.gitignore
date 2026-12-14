@@ -1,0 +1,29 @@
+# Local credentials and secrets; keep only the documented example.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Installed dependencies and generated reports.
+/vendor/
+/artifacts/
+/trivy-results.json
+.phpunit.cache/
+.phpunit.result.cache
+
+# Runtime state, logs and local databases.
+/var/
+/storage/
+*.log
+*.sqlite
+*.sqlite3
+*.db
+
+# Editor and OS state.
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

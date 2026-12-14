@@ -6,10 +6,12 @@ GEM
 
 PLATFORMS
   ruby
+  x64-mingw-ucrt
+  x86_64-linux
 
 DEPENDENCIES
   business (~> 1.0.0)
   uk_phone_numbers (~> 0.1.0)
 
 BUNDLED WITH
-   1.17.3
+   2.6.9

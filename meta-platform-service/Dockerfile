@@ -1,4 +1,4 @@
-FROM php:8.3-fpm-alpine3.24
+FROM php:8.6-fpm-alpine3.24
 
 RUN apk upgrade --no-cache \
     && apk add --no-cache \

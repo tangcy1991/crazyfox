@@ -1,0 +1,82 @@
+name: Meta Platform Service Demo Checks
+
+on:
+  push:
+    branches: [main, demo/meta-platform-service]
+    paths:
+      - 'meta-platform-service/**'
+      - '.github/workflows/meta-platform-service.yml'
+  pull_request:
+    paths:
+      - 'meta-platform-service/**'
+      - '.github/workflows/meta-platform-service.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  php-tests-and-audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: meta-platform-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, json, openssl, pdo, pdo_sqlite, pdo_mysql
+          tools: composer:v2
+      - name: Check PHP syntax
+        run: find src public bin tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Run demo tests
+        run: php tests/run_tests.php
+      - name: Validate locked dependencies
+        run: |
+          test -f composer.lock
+          composer validate --strict
+      - name: Audit locked dependencies
+        run: |
+          mkdir -p artifacts
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > artifacts/audit-timestamp-utc.txt
+          printf '%s\n' "$GITHUB_SHA" > artifacts/source-commit.txt
+          composer audit --locked --format=json > artifacts/composer-audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: meta-platform-composer-audit
+          path: meta-platform-service/artifacts/
+          retention-days: 90
+
+  container-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build demo container
+        run: docker build -t meta-platform-service:audit meta-platform-service
+      - name: Check container runtime
+        run: |
+          docker run --rm --entrypoint php meta-platform-service:audit -r 'foreach (["curl", "openssl", "pdo_mysql"] as $extension) { if (!extension_loaded($extension)) { fwrite(STDERR, "Missing extension: " . $extension . PHP_EOL); exit(1); } } echo "Required PHP extensions loaded\n";'
+          docker run --rm --entrypoint php-fpm meta-platform-service:audit -t
+      - name: Scan container
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: meta-platform-service:audit
+          format: json
+          output: trivy-results.json
+          severity: CRITICAL,HIGH,MEDIUM,LOW
+          exit-code: '0'
+      - name: Check Critical and High findings
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: meta-platform-service:audit
+          format: table
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: meta-platform-container-audit
+          path: trivy-results.json
+          retention-days: 90

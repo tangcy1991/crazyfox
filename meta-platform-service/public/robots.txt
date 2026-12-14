@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /account-deletion
+Disallow: /deletion-status
+Disallow: /api/

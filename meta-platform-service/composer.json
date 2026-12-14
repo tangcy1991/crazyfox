@@ -1,0 +1,31 @@
+{
+  "name": "demo/meta-platform-service",
+  "description": "Facebook Login, encrypted storage and account deletion demo",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "php": "^8.2",
+    "ext-curl": "*",
+    "ext-json": "*",
+    "ext-openssl": "*",
+    "ext-pdo": "*"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^11.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "src/"
+    }
+  },
+  "scripts": {
+    "test": "php tests/run_tests.php",
+    "audit": "composer audit --locked --format=json"
+  },
+  "config": {
+    "sort-packages": true,
+    "audit": {
+      "abandoned": "fail"
+    }
+  }
+}

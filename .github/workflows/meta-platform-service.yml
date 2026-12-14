@@ -42,7 +42,7 @@ jobs:
           date -u +"%Y-%m-%dT%H:%M:%SZ" > artifacts/audit-timestamp-utc.txt
           printf '%s\n' "$GITHUB_SHA" > artifacts/source-commit.txt
           composer audit --locked --format=json > artifacts/composer-audit.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: meta-platform-composer-audit
@@ -74,7 +74,7 @@ jobs:
           format: table
           severity: CRITICAL,HIGH
           exit-code: '1'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: meta-platform-container-audit

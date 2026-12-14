@@ -55,6 +55,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build demo container
         run: docker build -t meta-platform-service:audit meta-platform-service
+      - name: Check container runtime
+        run: |
+          docker run --rm --entrypoint php meta-platform-service:audit -r 'foreach (["curl", "openssl", "pdo_mysql"] as $extension) { if (!extension_loaded($extension)) { fwrite(STDERR, "Missing extension: " . $extension . PHP_EOL); exit(1); } } echo "Required PHP extensions loaded\n";'
+          docker run --rm --entrypoint php-fpm meta-platform-service:audit -t
       - name: Scan container
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:

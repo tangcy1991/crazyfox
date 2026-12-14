@@ -1,6 +1,7 @@
-FROM php:8.3-fpm-alpine3.20
+FROM php:8.3-fpm-alpine3.24
 
-RUN apk add --no-cache \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache \
         curl-dev \
         openssl-dev \
     && docker-php-ext-install pdo_mysql \
